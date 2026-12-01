@@ -1,0 +1,38 @@
+/* Layout: host console. Header actions, attention strip, Today + 30-day cards, a channel-coloured calendar with one row per listing, a filterable booking list, and a slide-over editor. */
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#ECEFF4; --line:#DFE3EA; --line-strong:#C3C9D4;
+  --fg:#141A23; --muted:#59636F; --focus:#2457B8;
+  --abnb:#C8334F; --abnb-fg:#B02A45; --abnb-soft:#FBE8EC;
+  --bkg:#2457B8; --bkg-fg:#1F4CA0; --bkg-soft:#E6EEFB;
+  --warn:#8A5200; --warn-bg:#FFF0D1; --warn-line:#D99A2B;
+  --ok:#1B6F46; --ok-bg:#E1F3E9;
+  --today:#FFF4CC; --weekend:#F5F6F9;
+  --shadow:0 10px 30px rgba(20,26,35,.18);
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --day-w:40px; --label-w:152px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1218; --surface:#161B23; --surface-2:#1E242E; --line:#2A313C; --line-strong:#3A4352;
+    --fg:#E7EAF0; --muted:#9AA3B1; --focus:#8DB0F5;
+    --abnb:#C0354F; --abnb-fg:#F08AA0; --abnb-soft:#3A1B24;
+    --bkg:#3563C4; --bkg-fg:#8DB0F5; --bkg-soft:#1B2A49;
+    --warn:#F2B84B; --warn-bg:#35280D; --warn-line:#B98322;
+    --ok:#6FD1A0; --ok-bg:#14301F;
+    --today:#332E12; --weekend:#12161D;
+    --shadow:0 10px 30px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1218; --surface:#161B23; --surface-2:#1E242E; --line:#2A313C; --line-strong:#3A4352;
+  --fg:#E7EAF0; --muted:#9AA3B1; --focus:#8DB0F5;
+  --abnb:#C0354F; --abnb-fg:#F08AA0; --abnb-soft:#3A1B24;
+  --bkg:#3563C4; --bkg-fg:#8DB0F5; --bkg-soft:#1B2A49;
+  --warn:#F2B84B; --warn-bg:#35280D; --warn-line:#B98322;
+  --ok:#6FD1A0; --ok-bg:#14301F;
+  --today:#332E12; --weekend:#12161D;
+  --shadow:0 10px 30px rgba(0,0,0,.55);
+  color-scheme:dark;
+}

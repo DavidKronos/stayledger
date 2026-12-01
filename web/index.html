@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F6F9">
+  <title>Stay Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="auth-screen" id="loginView" hidden>
+  <section class="auth-panel panel" aria-labelledby="loginTitle">
+    <h1 id="loginTitle">Stay Ledger</h1>
+    <p class="sub">Sign in to manage your listings and bookings.</p>
+    <form id="loginForm" class="auth-form" novalidate>
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" name="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="ferr" id="loginError" role="alert"></p>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+  </section>
+</main>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Stay Ledger</h1>
+      <p class="sub" id="headSub">Airbnb and Booking.com, one calendar.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnExport" data-act="export" hidden>Export CSV</button>
+      <button class="btn" data-act="listings">Listings</button>
+      <button class="btn primary" data-act="new">New booking</button>
+      <button class="btn" data-act="logout">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="primary-nav" id="primaryNav" aria-label="Main navigation">
+    <button class="nav-link active" type="button" data-screen="dashboard" aria-current="page">Dashboard</button>
+    <button class="nav-link" type="button" data-screen="ledger">Ledger</button>
+    <button class="nav-link" type="button" data-screen="imports">Imports</button>
+    <button class="nav-link" type="button" data-screen="analytics">Analytics</button>
+    <button class="nav-link" type="button" data-screen="sync">Sync</button>
+    <button class="nav-link" type="button" data-screen="audit">Audit</button>
+    <button class="nav-link" type="button" data-screen="settings">Settings</button>
+  </nav>
+
+  <main id="dashboardScreen">
+    <div id="notices"></div>
+    <section id="attention" hidden></section>
+
+    <section class="summary" aria-label="Summary">
+      <div class="panel" id="today"></div>
+      <div class="panel" id="month"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-cal">
+    <div class="ph">
+      <h2 id="h-cal">Calendar</h2>
+      <div class="tl-nav">
+        <button class="btn sm" data-act="prev" aria-label="Back one week">&larr; Week</button>
+        <span class="tl-range" id="tlRange"></span>
+        <button class="btn sm" data-act="next" aria-label="Forward one week">Week &rarr;</button>
+        <button class="btn sm" data-act="today">Today</button>
+      </div>
+    </div>
+    <p class="tl-legend">
+      <span><i class="sw abnb"></i>Airbnb</span>
+      <span><i class="sw bkg"></i>Booking.com</span>
+      <span><i class="sw pend"></i>Pending</span>
+      <span><i class="sw clash"></i>Double booking</span>
+      <span><i class="sw today"></i>Today</span>
+      <span>Click an empty day to add a stay.</span>
+    </p>
+    <div id="timeline"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-list">
+    <div class="ph">
+      <h2 id="h-list">Bookings</h2>
+      <span class="sub" id="listCount"></span>
+    </div>
+    <div class="filters">
+      <input id="fq" type="search" placeholder="Search guest, code or note" aria-label="Search bookings" autocomplete="off">
+      <select id="fplat" aria-label="Channel">
+        <option value="all">All channels</option>
+        <option value="airbnb">Airbnb</option>
+        <option value="booking">Booking.com</option>
+      </select>
+      <select id="flist" aria-label="Listing"></select>
+      <select id="fstat" aria-label="Status">
+        <option value="active">Confirmed and pending</option>
+        <option value="confirmed">Confirmed only</option>
+        <option value="pending">Pending only</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="all">Every status</option>
+      </select>
+      <select id="fwhen" aria-label="Dates">
+        <option value="upcoming">Current and upcoming</option>
+        <option value="past">Past stays</option>
+        <option value="all">All dates</option>
+      </select>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Guest</th><th>Listing</th><th>Channel</th><th>Stay</th>
+            <th class="num">Payout</th><th>Status</th><th>Confirmation</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="sub" id="listFoot"></p>
+    </section>
+  </main>
+  <main id="moduleScreen" hidden aria-live="polite"></main>
+</div>
+
+<div class="scrim" id="scrim" data-act="close" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden>
+  <div class="dtop">
+    <h2 id="dtitle"></h2>
+    <button class="btn sm" data-act="close">Close</button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

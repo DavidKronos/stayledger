@@ -1,0 +1,32 @@
+{
+  "name": "stay-ledger-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node 20 Netlify backend for Stay Ledger",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build --config web/vite.config.mts",
+    "dev": "vite --config web/vite.config.mts",
+    "dev:mock": "vite --config web/vite.config.mts --mode mock",
+    "test": "tsx --test tests/domain.test.ts tests/ical.test.ts tests/security.test.ts tests/api.test.ts",
+    "test:persistence": "tsx --test tests/frontend-persistence.integration.test.ts",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts"
+  },
+  "dependencies": {
+    "@netlify/functions": "^2.8.2",
+    "argon2": "^0.41.1",
+    "dotenv": "^18.0.10",
+    "pg": "^8.13.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.10",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^8.4.0"
+  }
+}

@@ -1,0 +1,14 @@
+[hidden]:not([hidden=until-found i]){display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:14px; line-height:1.45;
+  padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+button,input,select,textarea{font:inherit}
+h1,h2,h3{margin:0;font-family:var(--font-display);text-wrap:balance}
+.app{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.sub{color:var(--muted);font-size:12.5px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.num{text-align:right;font-variant-numeric:tabular-nums}

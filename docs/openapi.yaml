@@ -1,0 +1,407 @@
+﻿openapi: 3.1.0
+info:
+  title: Stay Ledger API
+  version: 1.0.0
+  description: Node 20 Netlify backend API. Monetary amounts are expressed in the currency specified by each record.
+servers:
+  - url: https://{site}
+    variables:
+      site:
+        default: your-site.netlify.app
+paths:
+  /api/health:
+    get:
+      summary: Health and database readiness
+      security: []
+      responses:
+        '200': { description: Ready }
+        '503': { description: Degraded }
+  /api/auth/register:
+    post:
+      summary: Create an account and session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '201': { description: Registered; sets the HttpOnly session cookie }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/auth/login:
+    post:
+      summary: Start a session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '200': { description: Authenticated; sets the session cookie }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/auth/session:
+    get:
+      summary: Read the current session
+      security: []
+      responses:
+        '200': { description: Current user or null }
+  /api/auth/logout:
+    post:
+      summary: Revoke the current session
+      security: []
+      responses:
+        '200': { description: Logged out; clears the cookie }
+  /api/listings:
+    get:
+      summary: List active listings
+      responses:
+        '200': { description: Legacy-compatible listing records }
+    post:
+      summary: Create a listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListingInput' }
+      responses:
+        '201': { description: Created }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/listings/{id}:
+    patch:
+      summary: Update a listing
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                name: { type: string, minLength: 1, maxLength: 160 }
+                area: { type: string, maxLength: 160 }
+                example: { type: boolean }
+      responses:
+        '200': { description: Updated }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      summary: Soft-delete a listing without active bookings
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200': { description: Deleted }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/channel-links:
+    get:
+      summary: List calendar channel links
+      responses:
+        '200': { description: Links and latest sync status }
+    post:
+      summary: Create a channel link
+      description: Feed URLs must be public HTTPS endpoints; unsafe addresses and redirects are blocked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChannelLinkInput' }
+      responses:
+        '201': { description: Created }
+        '400': { $ref: '#/components/responses/Problem' }
+  /api/channel-links/{id}:
+    patch:
+      summary: Update a channel link
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                listingId: { type: string }
+                platform: { $ref: '#/components/schemas/Platform' }
+                feedUrl: { type: string, format: uri, pattern: '^https://' }
+                enabled: { type: boolean }
+      responses:
+        '200': { description: Updated }
+    delete:
+      summary: Soft-delete a channel link
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200': { description: Deleted }
+  /api/bookings:
+    get:
+      summary: Search and list bookings
+      parameters:
+        - { in: query, name: q, schema: { type: string } }
+        - { in: query, name: platform, schema: { $ref: '#/components/schemas/Platform' } }
+        - { in: query, name: listingId, schema: { type: string } }
+        - { in: query, name: status, schema: { type: string, enum: [all, active, confirmed, pending, cancelled] } }
+        - { in: query, name: when, schema: { type: string, enum: [all, upcoming, past] } }
+        - { in: query, name: from, schema: { type: string, format: date } }
+        - { in: query, name: to, schema: { type: string, format: date } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 500 } }
+      responses:
+        '200': { description: Booking records matching the legacy UI shape }
+    post:
+      summary: Create a booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookingInput' }
+      responses:
+        '201': { description: Created }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/bookings/{id}:
+    patch:
+      summary: Update a booking
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                listingId: { type: string }
+                platform: { $ref: '#/components/schemas/Platform' }
+                guest: { type: string, maxLength: 200 }
+                guests: { type: integer, minimum: 1, maximum: 100 }
+                checkIn: { type: string, format: date }
+                checkOut: { type: string, format: date }
+                total: { type: number, minimum: 0 }
+                currency: { type: string, pattern: '^[A-Za-z]{3}$' }
+                status: { type: string, enum: [confirmed, pending, cancelled] }
+                ref: { type: string, maxLength: 160 }
+                notes: { type: string, maxLength: 5000 }
+                example: { type: boolean }
+      responses:
+        '200': { description: Updated }
+    delete:
+      summary: Soft-delete a booking
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200': { description: Deleted }
+  /api/conflicts:
+    get:
+      summary: Find overlapping active bookings per listing
+      responses:
+        '200': { description: Conflict pairs }
+  /api/ledger:
+    get:
+      summary: List append-only ledger entries
+      parameters:
+        - { in: query, name: from, schema: { type: string, format: date } }
+        - { in: query, name: to, schema: { type: string, format: date } }
+      responses:
+        '200': { description: Ledger entries }
+    post:
+      summary: Add an immutable ledger entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LedgerInput' }
+      responses:
+        '201': { description: Created }
+  /api/imports:
+    post:
+      summary: Import bookings from legacy CSV or JSON rows
+      requestBody:
+        required: true
+        content:
+          text/csv: { schema: { type: string } }
+          application/json:
+            schema:
+              type: object
+              required: [rows]
+              properties:
+                rows: { type: array, items: { type: object }, maxItems: 5000 }
+      responses:
+        '201': { description: Imported rows and row-specific errors }
+  /api/analytics:
+    get:
+      summary: Booking and payout analytics
+      responses:
+        '200': { description: Totals by channel, month, and listing }
+  /api/tax:
+    get:
+      summary: Tax estimate for a calendar year
+      parameters:
+        - { in: query, name: year, schema: { type: integer, minimum: 2000, maximum: 2200 } }
+      responses:
+        '200': { description: Taxable income and estimated tax by currency }
+  /api/audit:
+    get:
+      summary: Read the user's append-only audit events and hash chain metadata
+      parameters:
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 500 } }
+      responses:
+        '200': { description: Audit events }
+  /api/ical/exports:
+    get:
+      summary: List calendar exports
+      responses:
+        '200': { description: Exports (secret tokens are not returned) }
+    post:
+      summary: Create a tokenized public calendar export
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [listingId]
+              properties: { listingId: { type: string } }
+      responses:
+        '201': { description: Created; returns the bearer token once }
+  /api/ical/exports/{id}:
+    delete:
+      summary: Revoke a calendar export token
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200': { description: Revoked }
+  /api/ical/imports:
+    post:
+      summary: Import and link an external iCalendar feed
+      description: Supports iCalendar feeds only. Loopback and private IPs, redirects, non-HTTPS URLs, and oversized feeds are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChannelLinkInput' }
+      responses:
+        '201': { description: Imported }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/ical/{token}:
+    get:
+      summary: Fetch a public tokenized iCalendar calendar
+      security: []
+      parameters:
+        - { in: path, name: token, required: true, schema: { type: string } }
+      responses:
+        '200': { description: iCalendar data; guest names are not exposed, content type is text/calendar }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/sync:
+    post:
+      summary: Run an immediate channel sync for the authenticated user
+      responses:
+        '200': { description: Sync result }
+  /api/settings:
+    get:
+      summary: Read user settings
+      responses:
+        '200': { description: Currency, timezone, and tax rate }
+    patch:
+      summary: Update user settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                currency: { type: string, pattern: '^[A-Za-z]{3}$' }
+                timezone: { type: string, maxLength: 80 }
+                taxRate: { type: number, minimum: 0, maximum: 100 }
+      responses:
+        '200': { description: Updated settings }
+  /api/export:
+    get:
+      summary: Download all active bookings as the legacy-compatible CSV
+      responses:
+        '200': { description: CSV attachment, text/csv }
+components:
+  responses:
+    Problem:
+      description: RFC 7807 problem response
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: stayledger_session
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema: { type: string }
+  schemas:
+    Platform: { type: string, enum: [airbnb, booking] }
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 12, maxLength: 256 }
+    ListingInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        area: { type: string, maxLength: 160 }
+        example: { type: boolean }
+    BookingInput:
+      type: object
+      required: [listingId, platform, guest, checkIn, checkOut, total]
+      properties:
+        id: { type: string, readOnly: true }
+        listingId: { type: string }
+        platform: { $ref: '#/components/schemas/Platform' }
+        guest: { type: string, maxLength: 200 }
+        guests: { type: integer, minimum: 1, maximum: 100 }
+        checkIn: { type: string, format: date }
+        checkOut: { type: string, format: date, description: Must be after checkIn }
+        total: { type: number, minimum: 0 }
+        currency: { type: string, pattern: '^[A-Za-z]{3}$' }
+        status: { type: string, enum: [confirmed, pending, cancelled] }
+        ref: { type: string, maxLength: 160 }
+        notes: { type: string, maxLength: 5000 }
+        example: { type: boolean }
+    ChannelLinkInput:
+      type: object
+      required: [listingId, platform, feedUrl]
+      properties:
+        listingId: { type: string }
+        platform: { $ref: '#/components/schemas/Platform' }
+        feedUrl: { type: string, format: uri, pattern: '^https://' }
+        enabled: { type: boolean }
+    LedgerInput:
+      type: object
+      required: [type, description, amount, occurredOn]
+      properties:
+        bookingId: { type: [string, 'null'] }
+        type: { type: string, enum: [income, expense, tax, adjustment] }
+        description: { type: string, minLength: 1, maxLength: 300 }
+        amount: { type: number }
+        currency: { type: string, pattern: '^[A-Za-z]{3}$' }
+        occurredOn: { type: string, format: date }
+    Problem:
+      type: object
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        requestId: { type: string }
+security:
+  - sessionCookie: []
+
+
+
+
